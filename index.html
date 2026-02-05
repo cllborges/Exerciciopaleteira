@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafio de Logística: Cargas e Equipamentos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            touch-action: manipulation;
+        }
+
+        .draggable {
+            cursor: grab;
+            transition: all 0.2s ease;
+        }
+
+        .draggable:active {
+            cursor: grabbing;
+            transform: scale(1.05);
+        }
+
+        .drop-zone {
+            transition: all 0.3s ease;
+            min-height: 120px;
+        }
+
+        .drop-zone.drag-over {
+            background-color: #fef08a;
+            border-color: #eab308;
+            transform: scale(1.02);
+        }
+
+        .correct {
+            border-color: #22c55e !important;
+            background-color: #f0fdf4 !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .match-card {
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-5xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="text-3xl md:text-4xl font-bold text-slate-800 mb-2">Desafio de Logística 📦</h1>
+            <p class="text-slate-600 font-medium">Conecte a carga ao equipamento correto e justifique sua escolha!</p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+            
+            <!-- Cargas (Origem) -->
+            <div id="cargas-container" class="space-y-4">
+                <h2 class="text-xl font-semibold text-blue-800 mb-4 border-b-2 border-blue-200 pb-2">Cargas</h2>
+                
+                <div id="carga-1" draggable="true" ondragstart="drag(event)" class="draggable match-card bg-white p-4 rounded-xl border-2 border-transparent hover:border-blue-400 flex items-center gap-4" data-match="plataforma">
+                    <div class="text-4xl">📦</div>
+                    <div>
+                        <p class="font-bold text-slate-700">Caixa Alta</p>
+                        <p class="text-xs text-slate-500 italic">Volume vertical</p>
+                    </div>
+                </div>
+
+                <div id="carga-2" draggable="true" ondragstart="drag(event)" class="draggable match-card bg-white p-4 rounded-xl border-2 border-transparent hover:border-blue-400 flex items-center gap-4" data-match="talha">
+                    <div class="text-4xl">⚙️</div>
+                    <div>
+                        <p class="font-bold text-slate-700">Motor Pesado</p>
+                        <p class="text-xs text-slate-500 italic">Alta densidade (peso)</p>
+                    </div>
+                </div>
+
+                <div id="carga-3" draggable="true" ondragstart="drag(event)" class="draggable match-card bg-white p-4 rounded-xl border-2 border-transparent hover:border-blue-400 flex items-center gap-4" data-match="paleteira">
+                    <div class="text-4xl">🧱</div>
+                    <div>
+                        <p class="font-bold text-slate-700">Pallet de Caixas</p>
+                        <p class="text-xs text-slate-500 italic">Carga unitizada</p>
+                    </div>
+                </div>
+
+                <div id="carga-4" draggable="true" ondragstart="drag(event)" class="draggable match-card bg-white p-4 rounded-xl border-2 border-transparent hover:border-blue-400 flex items-center gap-4" data-match="biga">
+                    <div class="text-4xl">🧶</div>
+                    <div>
+                        <p class="font-bold text-slate-700">Fardo de Tecido</p>
+                        <p class="text-xs text-slate-500 italic">Cilíndrico / Macio</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Equipamentos (Destino) -->
+            <div id="equipamentos-container" class="space-y-4">
+                <h2 class="text-xl font-semibold text-yellow-700 mb-4 border-b-2 border-yellow-200 pb-2">Equipamentos</h2>
+                
+                <div id="target-biga" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" class="drop-zone bg-yellow-50 border-2 border-dashed border-yellow-300 rounded-xl p-4 flex flex-col justify-center items-center text-center transition-all" data-id="biga">
+                    <span class="text-sm font-bold text-yellow-800 uppercase mb-1">Biga (Carrinho Manual)</span>
+                    <p class="text-xs text-yellow-600 mb-2">Solte a carga aqui</p>
+                </div>
+
+                <div id="target-paleteira" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" class="drop-zone bg-yellow-50 border-2 border-dashed border-yellow-300 rounded-xl p-4 flex flex-col justify-center items-center text-center transition-all" data-id="paleteira">
+                    <span class="text-sm font-bold text-yellow-800 uppercase mb-1">Paleteira</span>
+                    <p class="text-xs text-yellow-600 mb-2">Solte a carga aqui</p>
+                </div>
+
+                <div id="target-plataforma" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" class="drop-zone bg-yellow-50 border-2 border-dashed border-yellow-300 rounded-xl p-4 flex flex-col justify-center items-center text-center transition-all" data-id="plataforma">
+                    <span class="text-sm font-bold text-yellow-800 uppercase mb-1">Plataforma (Carro Cuba)</span>
+                    <p class="text-xs text-yellow-600 mb-2">Solte a carga aqui</p>
+                </div>
+
+                <div id="target-talha" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" class="drop-zone bg-yellow-50 border-2 border-dashed border-yellow-300 rounded-xl p-4 flex flex-col justify-center items-center text-center transition-all" data-id="talha">
+                    <span class="text-sm font-bold text-yellow-800 uppercase mb-1">Talha Elétrica</span>
+                    <p class="text-xs text-yellow-600 mb-2">Solte a carga aqui</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feedback Modal -->
+        <div id="feedback-panel" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+            <div class="bg-white rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl">
+                <div class="text-6xl mb-4">🚀</div>
+                <h3 class="text-2xl font-bold text-slate-800 mb-2">Excelente Início!</h3>
+                <p class="text-slate-600 mb-6" id="feedback-text">Você já entende a lógica, o computador é só a sua ferramenta.</p>
+                <button onclick="closeFeedback()" class="bg-blue-600 text-white px-8 py-2 rounded-full font-bold hover:bg-blue-700 transition-colors">Continuar</button>
+            </div>
+        </div>
+
+        <!-- Vitória Final -->
+        <div id="win-screen" class="hidden mt-12 text-center p-8 bg-green-100 rounded-3xl border-4 border-green-200 fade-in">
+            <h2 class="text-3xl font-bold text-green-800 mb-2">Missão Cumprida! 🏆</h2>
+            <p class="text-green-700">Você provou que conhece bem os equipamentos de movimentação!</p>
+            <button onclick="location.reload()" class="mt-4 text-sm font-semibold underline text-green-800">Recomeçar Desafio</button>
+        </div>
+    </div>
+
+    <script>
+        let correctMatches = 0;
+        const totalMatches = 4;
+
+        function allowDrop(ev) {
+            ev.preventDefault();
+            const zone = ev.currentTarget;
+            if (!zone.classList.contains('correct')) {
+                zone.classList.add('drag-over');
+            }
+        }
+
+        function dragLeave(ev) {
+            ev.currentTarget.classList.remove('drag-over');
+        }
+
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+        }
+
+        function drop(ev) {
+            ev.preventDefault();
+            const zone = ev.currentTarget;
+            zone.classList.remove('drag-over');
+
+            const data = ev.dataTransfer.getData("text");
+            const draggedElement = document.getElementById(data);
+            const matchValue = draggedElement.getAttribute('data-match');
+            const targetValue = zone.getAttribute('data-id');
+
+            if (matchValue === targetValue) {
+                handleMatch(draggedElement, zone);
+            } else {
+                showErrorEffect(zone);
+            }
+        }
+
+        function handleMatch(element, zone) {
+            zone.classList.add('correct');
+            zone.innerHTML = '';
+            
+            const successContent = document.createElement('div');
+            successContent.className = 'fade-in flex flex-col items-center w-full p-2';
+            successContent.innerHTML = `
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="text-2xl">${element.querySelector('.text-4xl').innerText}</span>
+                    <span class="font-bold text-green-800">${element.querySelector('.font-bold').innerText}</span>
+                </div>
+                <div class="w-full">
+                    <input type="text" placeholder="Por quê? (ex: Peso)" 
+                           class="w-full border-2 border-green-300 rounded-lg px-2 py-1 text-sm focus:outline-none focus:border-green-500 text-center shadow-inner"
+                           onchange="checkInput(this)">
+                </div>
+            `;
+            
+            zone.appendChild(successContent);
+            element.classList.add('opacity-30', 'pointer-events-none');
+            
+            correctMatches++;
+            
+            // Mensagem motivacional no primeiro acerto
+            if (correctMatches === 1) {
+                showFeedback("Viu como é simples? É intuitivo como mexer no celular. Perfeito! Você já conhece a logística, a tecnologia é apenas sua aliada.");
+            }
+
+            if (correctMatches === totalMatches) {
+                setTimeout(() => {
+                    document.getElementById('win-screen').classList.remove('hidden');
+                }, 2000);
+            }
+        }
+
+        function showErrorEffect(zone) {
+            zone.classList.add('bg-red-50', 'border-red-300');
+            setTimeout(() => {
+                zone.classList.remove('bg-red-50', 'border-red-300');
+            }, 500);
+        }
+
+        function showFeedback(msg) {
+            document.getElementById('feedback-text').innerText = msg;
+            document.getElementById('feedback-panel').classList.remove('hidden');
+        }
+
+        function closeFeedback() {
+            document.getElementById('feedback-panel').classList.add('hidden');
+        }
+
+        function checkInput(input) {
+            if (input.value.trim().length > 0) {
+                input.classList.add('bg-green-100');
+                input.readOnly = true;
+            }
+        }
+    </script>
+</body>
+</html>
